@@ -29,4 +29,10 @@ class HalsteadVolumeFeatureTest {
 
         assertEquals(expected, actual, 1.0e-6);
     }
+
+    @Test
+    void identifierMatchesSpec() {
+        HalsteadVolumeFeature feature = new HalsteadVolumeFeature();
+        assertEquals("HalsteadVolume", feature.getIdentifier());
+    }
 }

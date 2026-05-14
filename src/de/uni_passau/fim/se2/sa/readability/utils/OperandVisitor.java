@@ -41,7 +41,6 @@ public class OperandVisitor extends VoidVisitorAdapter<Void> {
     @Override
     public void visit(NameExpr n, Void arg) {
         increment(n.getNameAsString());
-        super.visit(n, arg);
     }
 
     @Override
@@ -70,42 +69,35 @@ public class OperandVisitor extends VoidVisitorAdapter<Void> {
     @Override
     public void visit(BooleanLiteralExpr n, Void arg) {
         increment(n.toString());
-        super.visit(n, arg);
     }
 
     @Override
     public void visit(CharLiteralExpr n, Void arg) {
         increment(n.toString());
-        super.visit(n, arg);
     }
 
     @Override
     public void visit(DoubleLiteralExpr n, Void arg) {
         increment(n.toString());
-        super.visit(n, arg);
     }
 
     @Override
     public void visit(IntegerLiteralExpr n, Void arg) {
         increment(n.toString());
-        super.visit(n, arg);
     }
 
     @Override
     public void visit(LongLiteralExpr n, Void arg) {
         increment(n.toString());
-        super.visit(n, arg);
     }
 
     @Override
     public void visit(StringLiteralExpr n, Void arg) {
         increment(n.toString());
-        super.visit(n, arg);
     }
 
     @Override
     public void visit(NullLiteralExpr n, Void arg) {
         increment(n.toString());
-        super.visit(n, arg);
     }
 }

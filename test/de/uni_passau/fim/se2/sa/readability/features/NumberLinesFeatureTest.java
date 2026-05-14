@@ -27,4 +27,10 @@ class NumberLinesFeatureTest {
         NumberLinesFeature feature = new NumberLinesFeature();
         assertEquals(0, feature.computeMetric(""));
     }
+
+    @Test
+    void identifierMatchesSpec() {
+        NumberLinesFeature feature = new NumberLinesFeature();
+        assertEquals("NumberLines", feature.getIdentifier());
+    }
 }

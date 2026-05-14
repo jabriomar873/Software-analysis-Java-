@@ -34,4 +34,34 @@ class CyclomaticComplexityVisitorTest {
 
         assertEquals(11, visitor.getComplexity());
     }
+
+    @Test
+    void countsNestedBranchingConstructs() throws ParseException {
+        String snippet = String.join(System.lineSeparator(),
+                "public void m(boolean a, boolean b, int[] arr){",
+                "    for (int v : arr) {",
+                "        if (a && (b ? (a && b) : b)) {}",
+                "    }",
+                "    for (int i = 0; i < 1; i++) {",
+                "        do { if (a) {} } while (b);",
+                "    }",
+                "    try {",
+                "        if (a ? (a || b) : a) {}",
+                "    } catch (Exception e) {",
+                "        while (a || b) {}",
+                "    }",
+                "    switch (a ? 1 : 2) {",
+                "        case 1:",
+                "            if (b) {}",
+                "            break;",
+                "    }",
+                "}"
+        );
+
+        BodyDeclaration<?> body = Parser.parseJavaSnippet(snippet);
+        CyclomaticComplexityVisitor visitor = new CyclomaticComplexityVisitor();
+        body.accept(visitor, null);
+
+        assertEquals(17, visitor.getComplexity());
+    }
 }

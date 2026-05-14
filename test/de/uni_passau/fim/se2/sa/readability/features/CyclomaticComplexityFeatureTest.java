@@ -29,4 +29,10 @@ class CyclomaticComplexityFeatureTest {
         CyclomaticComplexityFeature feature = new CyclomaticComplexityFeature();
         assertEquals(11, feature.computeMetric(snippet));
     }
+
+    @Test
+    void identifierMatchesSpec() {
+        CyclomaticComplexityFeature feature = new CyclomaticComplexityFeature();
+        assertEquals("CyclomaticComplexity", feature.getIdentifier());
+    }
 }

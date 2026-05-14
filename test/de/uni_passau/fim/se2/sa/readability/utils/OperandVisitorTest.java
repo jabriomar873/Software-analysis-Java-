@@ -20,10 +20,14 @@ class OperandVisitorTest {
                 "    int y;",
                 "    int[] arr = new int[]{1,2};",
                 "    int z = arr[0];",
+            "    int value = getArr()[1];",
                 "    System.out.println(x);",
                 "    Object obj = null;",
                 "    char c = 'a';",
                 "    boolean flag = true;",
+            "    long l = 99L;",
+            "    double d = 1.5;",
+            "    String s = \"hi\";",
                 "}"
         );
 
@@ -35,12 +39,17 @@ class OperandVisitorTest {
         assertEquals(2, operands.getOrDefault("x", 0));
         assertFalse(operands.containsKey("y"));
         assertEquals(2, operands.getOrDefault("arr", 0));
+        assertEquals(1, operands.getOrDefault("getArr()", 0));
         assertEquals(1, operands.getOrDefault("System", 0));
         assertEquals(1, operands.getOrDefault("out", 0));
         assertEquals(1, operands.getOrDefault("10", 0));
         assertEquals(1, operands.getOrDefault("0", 0));
+        assertEquals(2, operands.getOrDefault("1", 0));
         assertEquals(1, operands.getOrDefault("null", 0));
         assertEquals(1, operands.getOrDefault("true", 0));
         assertEquals(1, operands.getOrDefault("'a'", 0));
+        assertEquals(1, operands.getOrDefault("99L", 0));
+        assertEquals(1, operands.getOrDefault("1.5", 0));
+        assertEquals(1, operands.getOrDefault("\"hi\"", 0));
     }
 }

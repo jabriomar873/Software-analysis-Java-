@@ -58,4 +58,10 @@ class TokenEntropyFeatureTest {
 
         return entropy;
     }
+
+    @Test
+    void identifierMatchesSpec() {
+        TokenEntropyFeature feature = new TokenEntropyFeature();
+        assertEquals("TokenEntropy", feature.getIdentifier());
+    }
 }
