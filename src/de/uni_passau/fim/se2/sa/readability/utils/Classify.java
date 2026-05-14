@@ -1,10 +1,13 @@
 package de.uni_passau.fim.se2.sa.readability.utils;
 
 import weka.classifiers.Evaluation;
+import weka.classifiers.functions.Logistic;
 import weka.core.Instances;
+import weka.core.converters.CSVLoader;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Random;
 
 public class Classify {
 
@@ -16,7 +19,12 @@ public class Classify {
      * @throws IOException if the CSV file specified via the cli could not be loaded.
      */
     public static Instances loadDataset(File data) throws IOException {
-        throw new UnsupportedOperationException("Implement me");
+        CSVLoader loader = new CSVLoader();
+        loader.setSource(data);
+        Instances instances = loader.getDataSet();
+        instances.deleteAttributeAt(0);
+        instances.setClassIndex(instances.numAttributes() - 1);
+        return instances;
     }
 
     /**
@@ -28,6 +36,9 @@ public class Classify {
      * @throws Exception if the classifier could not be generated successfully.
      */
     public static Evaluation trainAndEvaluate(Instances dataset) throws Exception {
-        throw new UnsupportedOperationException("Implement me");
+        Logistic classifier = new Logistic();
+        Evaluation evaluation = new Evaluation(dataset);
+        evaluation.crossValidateModel(classifier, dataset, 10, new Random(1));
+        return evaluation;
     }
 }

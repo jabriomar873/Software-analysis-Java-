@@ -1,5 +1,14 @@
 package de.uni_passau.fim.se2.sa.readability.features;
 
+import com.github.javaparser.JavaToken;
+import com.github.javaparser.ParseException;
+import com.github.javaparser.TokenRange;
+import com.github.javaparser.ast.body.BodyDeclaration;
+import de.uni_passau.fim.se2.sa.readability.utils.Parser;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class TokenEntropyFeature extends FeatureMetric {
 
     /**
@@ -10,7 +19,45 @@ public class TokenEntropyFeature extends FeatureMetric {
      */
     @Override
     public double computeMetric(String codeSnippet) {
-        throw new UnsupportedOperationException("Implement me");
+        if (codeSnippet == null || codeSnippet.isEmpty()) {
+            return 0.0;
+        }
+        try {
+            BodyDeclaration<?> ast = Parser.parseJavaSnippet(codeSnippet);
+            TokenRange tokenRange = ast.getTokenRange().orElse(null);
+            if (tokenRange == null) {
+                return 0.0;
+            }
+
+            Map<String, Integer> tokenCounts = new HashMap<>();
+            int totalTokens = 0;
+
+            for (JavaToken token : tokenRange) {
+                if (token.getCategory() == JavaToken.Category.WHITESPACE_NO_EOL || token.getCategory() == JavaToken.Category.EOL) {
+                    continue;
+                }
+                if (token.getKind() == com.github.javaparser.GeneratedJavaParserConstants.EOF) {
+                    continue;
+                }
+                String text = token.getText();
+                tokenCounts.merge(text, 1, Integer::sum);
+                totalTokens++;
+            }
+
+            if (totalTokens == 0) {
+                return 0.0;
+            }
+
+            double entropy = 0.0;
+            for (int count : tokenCounts.values()) {
+                double probability = (double) count / totalTokens;
+                entropy -= probability * (Math.log(probability) / Math.log(2));
+            }
+
+            return entropy;
+        } catch (ParseException e) {
+            return 0.0;
+        }
     }
 
     @Override
