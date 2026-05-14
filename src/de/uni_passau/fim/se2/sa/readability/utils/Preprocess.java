@@ -148,7 +148,7 @@ public class Preprocess {
         return means;
     }
 
-    private static int extractSnippetIndex(String fileName) {
+    static int extractSnippetIndex(String fileName) {
         // LLM-assisted implementation.
         String baseName = fileName;
         if (baseName.endsWith(".jsnp")) {

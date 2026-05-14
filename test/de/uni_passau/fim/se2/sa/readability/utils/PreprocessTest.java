@@ -158,6 +158,114 @@ class PreprocessTest {
         assertEquals(expected, csv.toString());
     }
 
+    @Test
+    void throwsWhenTruthFileIsEmpty() throws IOException {
+        Files.writeString(tempDir.resolve("1.jsnp"), "void a(){}", StandardCharsets.UTF_8);
+
+        Path truth = tempDir.resolve("truth.csv");
+        Files.writeString(truth, "", StandardCharsets.UTF_8);
+
+        FeatureMetric feature = new ConstantFeature("A", 1.0);
+        List<FeatureMetric> metrics = List.of(feature);
+
+        StringBuilder csv = new StringBuilder();
+        assertThrows(IOException.class, () -> Preprocess.collectCSVBody(tempDir, truth.toFile(), csv, metrics));
+    }
+
+    @Test
+    void handlesRowWithFewerThanTwoParts() throws IOException {
+        Files.writeString(tempDir.resolve("1.jsnp"), "void a(){}", StandardCharsets.UTF_8);
+
+        Path truth = tempDir.resolve("truth.csv");
+        String truthCsv = String.join(System.lineSeparator(),
+                "Rater,Snippet1",
+                "R1",
+                "R2,4"
+        );
+        Files.writeString(truth, truthCsv, StandardCharsets.UTF_8);
+
+        FeatureMetric feature = new ConstantFeature("A", 1.0);
+        List<FeatureMetric> metrics = List.of(feature);
+
+        StringBuilder csv = new StringBuilder();
+        Preprocess.collectCSVBody(tempDir, truth.toFile(), csv, metrics);
+
+        assertEquals("1.jsnp,1.00,Y" + System.lineSeparator(), csv.toString());
+    }
+
+    @Test
+    void handlesEmptyValueInMiddleColumn() throws IOException {
+        Files.writeString(tempDir.resolve("1.jsnp"), "void a(){}", StandardCharsets.UTF_8);
+        Files.writeString(tempDir.resolve("2.jsnp"), "void b(){}", StandardCharsets.UTF_8);
+
+        Path truth = tempDir.resolve("truth.csv");
+        String truthCsv = String.join(System.lineSeparator(),
+                "Rater,Snippet1,Snippet2",
+                "R1,,4",
+                "R2,3,5"
+        );
+        Files.writeString(truth, truthCsv, StandardCharsets.UTF_8);
+
+        FeatureMetric feature = new ConstantFeature("A", 1.0);
+        List<FeatureMetric> metrics = List.of(feature);
+
+        StringBuilder csv = new StringBuilder();
+        Preprocess.collectCSVBody(tempDir, truth.toFile(), csv, metrics);
+
+        String expected = String.join(System.lineSeparator(),
+                "1.jsnp,1.00,N",
+                "2.jsnp,1.00,Y",
+                ""
+        );
+
+        assertEquals(expected, csv.toString());
+    }
+
+    @Test
+    void throwsWhenSnippetHasNoValidRatings() throws IOException {
+        Files.writeString(tempDir.resolve("1.jsnp"), "void a(){}", StandardCharsets.UTF_8);
+        Files.writeString(tempDir.resolve("2.jsnp"), "void b(){}", StandardCharsets.UTF_8);
+
+        Path truth = tempDir.resolve("truth.csv");
+        String truthCsv = String.join(System.lineSeparator(),
+                "Rater,Snippet1,Snippet2",
+                "R1,,4",
+                "R2,,5"
+        );
+        Files.writeString(truth, truthCsv, StandardCharsets.UTF_8);
+
+        FeatureMetric feature = new ConstantFeature("A", 1.0);
+        List<FeatureMetric> metrics = List.of(feature);
+
+        StringBuilder csv = new StringBuilder();
+        assertThrows(IOException.class, () -> Preprocess.collectCSVBody(tempDir, truth.toFile(), csv, metrics));
+    }
+
+    @Test
+    void handlesNonSnippetHeader() throws IOException {
+        Files.writeString(tempDir.resolve("1.jsnp"), "void a(){}", StandardCharsets.UTF_8);
+
+        Path truth = tempDir.resolve("truth.csv");
+        String truthCsv = String.join(System.lineSeparator(),
+                "Rater,Snippet1,Other",
+                "R1,4,3"
+        );
+        Files.writeString(truth, truthCsv, StandardCharsets.UTF_8);
+
+        FeatureMetric feature = new ConstantFeature("A", 1.0);
+        List<FeatureMetric> metrics = List.of(feature);
+
+        StringBuilder csv = new StringBuilder();
+        Preprocess.collectCSVBody(tempDir, truth.toFile(), csv, metrics);
+
+        assertEquals("1.jsnp,1.00,Y" + System.lineSeparator(), csv.toString());
+    }
+
+    @Test
+    void extractSnippetIndexWithoutJsnpExtension() {
+        assertEquals(Integer.MAX_VALUE, Preprocess.extractSnippetIndex("alpha.txt"));
+    }
+
     private static final class ConstantFeature extends FeatureMetric {
         private final String id;
         private final double value;

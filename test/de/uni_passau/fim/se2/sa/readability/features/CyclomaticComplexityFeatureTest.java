@@ -27,7 +27,7 @@ class CyclomaticComplexityFeatureTest {
         );
 
         CyclomaticComplexityFeature feature = new CyclomaticComplexityFeature();
-        assertEquals(11, feature.computeMetric(snippet));
+        assertEquals(12, feature.computeMetric(snippet));
     }
 
     @Test

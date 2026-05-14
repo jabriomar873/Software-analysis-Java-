@@ -15,7 +15,7 @@ public class CyclomaticComplexityVisitor extends VoidVisitorAdapter<Void> {
 
     // LLM-assisted implementation.
 
-    private int complexity;
+    private int complexity = 1;
 
     public int getComplexity() {
         return complexity;

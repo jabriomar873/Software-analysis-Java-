@@ -32,7 +32,7 @@ class CyclomaticComplexityVisitorTest {
         CyclomaticComplexityVisitor visitor = new CyclomaticComplexityVisitor();
         body.accept(visitor, null);
 
-        assertEquals(11, visitor.getComplexity());
+        assertEquals(12, visitor.getComplexity());
     }
 
     @Test
@@ -62,6 +62,6 @@ class CyclomaticComplexityVisitorTest {
         CyclomaticComplexityVisitor visitor = new CyclomaticComplexityVisitor();
         body.accept(visitor, null);
 
-        assertEquals(17, visitor.getComplexity());
+        assertEquals(18, visitor.getComplexity());
     }
 }

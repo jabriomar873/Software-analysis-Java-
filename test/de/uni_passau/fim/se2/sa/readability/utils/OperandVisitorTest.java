@@ -52,4 +52,22 @@ class OperandVisitorTest {
         assertEquals(1, operands.getOrDefault("1.5", 0));
         assertEquals(1, operands.getOrDefault("\"hi\"", 0));
     }
+
+    @Test
+    void countsFieldAccessInArrayAccess() throws ParseException {
+        String snippet = String.join(System.lineSeparator(),
+                "public void m(){",
+                "    int z = obj.field[0];",
+                "}"
+        );
+
+        BodyDeclaration<?> body = Parser.parseJavaSnippet(snippet);
+        OperandVisitor visitor = new OperandVisitor();
+        body.accept(visitor, null);
+
+        Map<String, Integer> operands = visitor.getOperandsPerMethod();
+        assertEquals(1, operands.getOrDefault("obj", 0));
+        assertEquals(1, operands.getOrDefault("field", 0));
+        assertEquals(1, operands.getOrDefault("0", 0));
+    }
 }

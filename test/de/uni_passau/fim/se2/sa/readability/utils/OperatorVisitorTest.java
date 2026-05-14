@@ -57,4 +57,20 @@ class OperatorVisitorTest {
         assertEquals(1, operators.getOrDefault(OperatorVisitor.OperatorType.CONDITIONAL, 0));
         assertEquals(1, operators.getOrDefault(OperatorVisitor.OperatorType.TYPE_COMPARISON, 0));
     }
+
+    @Test
+    void ignoresVariableDeclaratorWithoutInitializer() throws ParseException {
+        String snippet = String.join(System.lineSeparator(),
+                "public void m(){",
+                "    int x;",
+                "}"
+        );
+
+        BodyDeclaration<?> body = Parser.parseJavaSnippet(snippet);
+        OperatorVisitor visitor = new OperatorVisitor();
+        body.accept(visitor, null);
+
+        Map<OperatorVisitor.OperatorType, Integer> operators = visitor.getOperatorsPerMethod();
+        assertEquals(0, operators.getOrDefault(OperatorVisitor.OperatorType.ASSIGNMENT, 0));
+    }
 }

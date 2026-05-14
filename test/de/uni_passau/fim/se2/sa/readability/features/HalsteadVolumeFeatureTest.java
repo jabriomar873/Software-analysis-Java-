@@ -31,6 +31,12 @@ class HalsteadVolumeFeatureTest {
     }
 
     @Test
+    void returnsZeroForEmptyBody() {
+        HalsteadVolumeFeature feature = new HalsteadVolumeFeature();
+        assertEquals(0, feature.computeMetric("public void m(){}"));
+    }
+
+    @Test
     void identifierMatchesSpec() {
         HalsteadVolumeFeature feature = new HalsteadVolumeFeature();
         assertEquals("HalsteadVolume", feature.getIdentifier());
