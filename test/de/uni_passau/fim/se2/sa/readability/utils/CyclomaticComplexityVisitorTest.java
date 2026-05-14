@@ -1,0 +1,37 @@
+package de.uni_passau.fim.se2.sa.readability.utils;
+
+import com.github.javaparser.ParseException;
+import com.github.javaparser.ast.body.BodyDeclaration;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+// LLM-assisted test implementation.
+class CyclomaticComplexityVisitorTest {
+
+    @Test
+    void countsBranchingConstructs() throws ParseException {
+        String snippet = String.join(System.lineSeparator(),
+                "public void m(int[] arr, boolean a, boolean b){",
+                "    if (a && b) {}",
+                "    for (int i = 0; i < 10; i++) {}",
+                "    while (a || b) {}",
+                "    do {} while (a);",
+                "    for (int value : arr) {}",
+                "    try {} catch (Exception e) {}",
+                "    int y = a ? 1 : 2;",
+                "    switch (y) {",
+                "        case 1: break;",
+                "        case 2: break;",
+                "        default: break;",
+                "    }",
+                "}"
+        );
+
+        BodyDeclaration<?> body = Parser.parseJavaSnippet(snippet);
+        CyclomaticComplexityVisitor visitor = new CyclomaticComplexityVisitor();
+        body.accept(visitor, null);
+
+        assertEquals(11, visitor.getComplexity());
+    }
+}

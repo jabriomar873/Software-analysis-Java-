@@ -1,5 +1,9 @@
 package de.uni_passau.fim.se2.sa.readability.features;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
+
 public class NumberLinesFeature extends FeatureMetric {
 
     /**
@@ -10,7 +14,21 @@ public class NumberLinesFeature extends FeatureMetric {
      */
     @Override
     public double computeMetric(String codeSnippet) {
-        throw new UnsupportedOperationException("Implement me");
+        // LLM-assisted implementation.
+        if (codeSnippet == null || codeSnippet.isEmpty()) {
+            return 0;
+        }
+
+        int lines = 0;
+        try (BufferedReader reader = new BufferedReader(new StringReader(codeSnippet))) {
+            while (reader.readLine() != null) {
+                lines++;
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not count lines", e);
+        }
+
+        return lines;
     }
 
     @Override
