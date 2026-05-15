@@ -47,7 +47,14 @@ public class OperatorVisitor extends VoidVisitorAdapter<Void> {
 
     @Override
     public void visit(BinaryExpr n, Void arg) {
-        operatorsPerMethod.merge(OperatorType.BINARY, 1, Integer::sum);
+        BinaryExpr.Operator op = n.getOperator();
+        if (op == BinaryExpr.Operator.PLUS
+                || op == BinaryExpr.Operator.MINUS
+                || op == BinaryExpr.Operator.MULTIPLY
+                || op == BinaryExpr.Operator.DIVIDE
+                || op == BinaryExpr.Operator.REMAINDER) {
+            operatorsPerMethod.merge(OperatorType.BINARY, 1, Integer::sum);
+        }
         super.visit(n, arg);
     }
 
