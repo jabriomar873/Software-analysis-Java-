@@ -15,7 +15,12 @@ public class Classify {
         CSVLoader loader = new CSVLoader();
         loader.setSource(data);
         Instances instances = loader.getDataSet();
-        instances.deleteAttributeAt(0);
+        for (int i = 0; i < instances.numAttributes(); i++) {
+            if (instances.attribute(i).name().equalsIgnoreCase("File")) {
+                instances.deleteAttributeAt(i);
+                break;
+            }
+        }
         instances.setClassIndex(instances.numAttributes() - 1);
         return instances;
     }

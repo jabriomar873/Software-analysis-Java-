@@ -28,7 +28,7 @@ class OperatorVisitorTest {
         assertTrue(operators.containsKey(OperatorVisitor.OperatorType.TYPE_COMPARISON),
                 "Should contain TYPE_COMPARISON");
 
-        assertEquals(3, (int) operators.get(OperatorVisitor.OperatorType.ASSIGNMENT));
+        assertEquals(4, (int) operators.get(OperatorVisitor.OperatorType.ASSIGNMENT));
         assertTrue(operators.get(OperatorVisitor.OperatorType.BINARY) >= 1);
         assertEquals(1, operators.get(OperatorVisitor.OperatorType.UNARY));
         assertEquals(1, operators.get(OperatorVisitor.OperatorType.CONDITIONAL));

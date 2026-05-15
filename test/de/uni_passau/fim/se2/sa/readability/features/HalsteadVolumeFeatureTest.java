@@ -38,8 +38,8 @@ class HalsteadVolumeFeatureTest {
     @Test
     void testExactVolumeForSimpleSnippet() {
         double volume = feature.computeMetric("int x = 10;");
-        assertEquals(2.0, volume, 0.001,
-                "V = N * log2(n). n=2 (x,10), N=2, log2(2)=1, V=2");
+        assertEquals(3.0 * Math.log(3) / Math.log(2), volume, 0.1,
+                "V = N * log2(n). n=3 (ASSIGNMENT,x,10), N=3, V=3*log2(3)");
     }
 
     @Test

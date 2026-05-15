@@ -1,5 +1,6 @@
 package de.uni_passau.fim.se2.sa.readability.utils;
 
+import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.AssignExpr;
 import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.ConditionalExpr;
@@ -33,6 +34,14 @@ public class OperatorVisitor extends VoidVisitorAdapter<Void> {
     @Override
     public void visit(AssignExpr n, Void arg) {
         operatorsPerMethod.merge(OperatorType.ASSIGNMENT, 1, Integer::sum);
+        super.visit(n, arg);
+    }
+
+    @Override
+    public void visit(VariableDeclarator n, Void arg) {
+        if (n.getInitializer().isPresent()) {
+            operatorsPerMethod.merge(OperatorType.ASSIGNMENT, 1, Integer::sum);
+        }
         super.visit(n, arg);
     }
 

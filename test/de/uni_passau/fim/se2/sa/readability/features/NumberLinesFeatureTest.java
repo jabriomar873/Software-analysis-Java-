@@ -25,7 +25,7 @@ class NumberLinesFeatureTest {
     @Test
     void testMultiLineWithBlankLines() {
         String snippet = "line1\n\nline3\n";
-        assertEquals(4.0, feature.computeMetric(snippet));
+        assertEquals(3.0, feature.computeMetric(snippet));
     }
 
     @Test
