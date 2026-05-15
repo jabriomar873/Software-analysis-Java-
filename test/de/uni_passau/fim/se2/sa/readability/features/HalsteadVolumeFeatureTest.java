@@ -24,9 +24,9 @@ class HalsteadVolumeFeatureTest {
     }
 
     @Test
-    void testEmptyMethodReturnsZero() {
+    void testEmptyMethodReturnsNaN() {
         double volume = feature.computeMetric("void m(){}");
-        assertEquals(0.0, volume, 0.001);
+        assertTrue(Double.isNaN(volume), "Volume should be NaN when no operators/operands");
     }
 
     @Test

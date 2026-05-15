@@ -35,10 +35,6 @@ public class HalsteadVolumeFeature extends FeatureMetric {
             int N = N1 + N2;
             int n = n1 + n2;
 
-            if (N == 0 || n == 0) {
-                return 0.0;
-            }
-
             return N * (Math.log(n) / Math.log(2));
         } catch (Exception e) {
             return 0.0;
