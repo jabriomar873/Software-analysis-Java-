@@ -38,10 +38,11 @@ class OperandVisitorTest {
         Map<String, Integer> operands = visitor.getOperandsPerMethod();
         assertEquals(2, operands.getOrDefault("x", 0));
         assertFalse(operands.containsKey("y"));
-        assertEquals(1, operands.getOrDefault("arr", 0));
+        assertEquals(2, operands.getOrDefault("arr", 0));
         assertEquals(1, operands.getOrDefault("arr[0]", 0));
         assertEquals(1, operands.getOrDefault("getArr()[1]", 0));
-        assertEquals(1, operands.getOrDefault("System.out", 0));
+        assertEquals(1, operands.getOrDefault("System", 0));
+        assertEquals(1, operands.getOrDefault("out", 0));
         assertEquals(1, operands.getOrDefault("10", 0));
         assertEquals(1, operands.getOrDefault("0", 0));
         assertEquals(2, operands.getOrDefault("1", 0));
@@ -66,6 +67,8 @@ class OperandVisitorTest {
         body.accept(visitor, null);
 
         Map<String, Integer> operands = visitor.getOperandsPerMethod();
+        assertEquals(1, operands.getOrDefault("obj", 0));
+        assertEquals(1, operands.getOrDefault("field", 0));
         assertEquals(1, operands.getOrDefault("obj.field[0]", 0));
         assertEquals(1, operands.getOrDefault("0", 0));
     }

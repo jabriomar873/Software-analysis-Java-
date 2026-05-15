@@ -12,7 +12,6 @@ import com.github.javaparser.ast.expr.LongLiteralExpr;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.expr.NullLiteralExpr;
 import com.github.javaparser.ast.expr.StringLiteralExpr;
-import com.github.javaparser.ast.expr.Expression;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,13 +44,14 @@ public class OperandVisitor extends VoidVisitorAdapter<Void> {
 
     @Override
     public void visit(FieldAccessExpr n, Void arg) {
-        increment(n.toString());
+        increment(n.getNameAsString());
+        super.visit(n, arg);
     }
 
     @Override
     public void visit(ArrayAccessExpr n, Void arg) {
         increment(n.toString());
-        n.getIndex().accept(this, arg);
+        super.visit(n, arg);
     }
 
     @Override
