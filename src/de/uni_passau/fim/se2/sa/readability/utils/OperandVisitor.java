@@ -66,6 +66,7 @@ public class OperandVisitor extends VoidVisitorAdapter<Void> {
 
     @Override
     public void visit(NullLiteralExpr n, Void arg) {
+        operandsPerMethod.merge("null", 1, Integer::sum);
         super.visit(n, arg);
     }
 
