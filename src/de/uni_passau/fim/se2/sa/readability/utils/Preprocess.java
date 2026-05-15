@@ -45,9 +45,7 @@ public class Preprocess {
             row.append(filename);
             for (FeatureMetric metric : featureMetrics) {
                 double value = metric.computeMetric(content);
-                BigDecimal bd = BigDecimal.valueOf(value);
-                bd = bd.setScale(2, RoundingMode.HALF_UP);
-                row.append(String.format(Locale.US, ",%.2f", bd.doubleValue()));
+                row.append(String.format(Locale.US, ",%.2f", value));
             }
             row.append(",").append(truthLabel);
             row.append(System.lineSeparator());
