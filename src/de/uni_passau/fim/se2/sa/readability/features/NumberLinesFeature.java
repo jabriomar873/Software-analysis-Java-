@@ -10,7 +10,11 @@ public class NumberLinesFeature extends FeatureMetric {
      */
     @Override
     public double computeMetric(String codeSnippet) {
-        throw new UnsupportedOperationException("Implement me");
+        // LLM-assisted: see LLM/implementation_log.md
+        if (codeSnippet == null || codeSnippet.isEmpty()) {
+            return 0.0;
+        }
+        return codeSnippet.split("\n", -1).length;
     }
 
     @Override
