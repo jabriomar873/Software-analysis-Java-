@@ -37,11 +37,13 @@ class ClassifyTest {
     }
 
     @Test
-    void testLoadDatasetSetsClassIndex() throws IOException {
-        File csvFile = createTestCsv(testDir, "test2.csv");
+    void testLoadDatasetWithoutFileColumn() throws IOException {
+        File csvFile = createCsvWithoutFileColumn(testDir, "nofile.csv");
         Instances instances = Classify.loadDataset(csvFile);
 
-        assertEquals(instances.numAttributes() - 1, instances.classIndex());
+        assertEquals(3, instances.numAttributes(),
+                "Should have 3 attributes when no File column present");
+        assertEquals(2, instances.classIndex());
     }
 
     @Test
@@ -110,5 +112,16 @@ class ClassifyTest {
         Path csvDir = dir.resolve(name);
         Files.writeString(csvDir, sb.toString());
         return csvDir.toFile();
+    }
+
+    private File createCsvWithoutFileColumn(Path dir, String name) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Feature1,Feature2,Truth").append(System.lineSeparator());
+        sb.append("1.0,2.0,Y").append(System.lineSeparator());
+        sb.append("3.0,4.0,N").append(System.lineSeparator());
+
+        Path csvPath = dir.resolve(name);
+        Files.writeString(csvPath, sb.toString());
+        return csvPath.toFile();
     }
 }

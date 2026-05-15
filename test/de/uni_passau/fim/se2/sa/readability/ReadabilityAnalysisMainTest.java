@@ -130,6 +130,32 @@ class ReadabilityAnalysisMainTest {
     }
 
     @Test
+    void testPreprocessAllFeatures() throws IOException {
+        Path sourceDir = Files.createDirectory(tempDir.resolve("snippets4"));
+        Files.writeString(sourceDir.resolve("1.jsnp"), "int x = 10;");
+
+        Path truthPath = tempDir.resolve("truth4.csv");
+        StringBuilder sb = new StringBuilder();
+        sb.append("Rater,Snippet1").append(System.lineSeparator());
+        sb.append("Mean,4.0").append(System.lineSeparator());
+        Files.writeString(truthPath, sb.toString());
+
+        Path targetPath = tempDir.resolve("output4.csv");
+
+        String[] args = {
+            "preprocess",
+            "-s", sourceDir.toString(),
+            "-g", truthPath.toString(),
+            "-t", targetPath.toString(),
+            "LINES", "TOKEN_ENTROPY", "H_VOLUME", "CYCLOMATIC_COMPLEXITY"
+        };
+
+        int exitCode = new CommandLine(new ReadabilityAnalysisMain()).execute(args);
+        assertEquals(0, exitCode);
+        assertTrue(Files.exists(targetPath));
+    }
+
+    @Test
     void testClassifyInvalidDataFile() {
         String[] args = {
             "classify",

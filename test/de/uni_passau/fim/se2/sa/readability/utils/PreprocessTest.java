@@ -154,6 +154,21 @@ class PreprocessTest {
                 "Empty truth file should default mean to 0.0 which is < 3.6, giving N");
     }
 
+    @Test
+    void testTruthFileWithoutMeanRow() throws IOException {
+        Path sourceDir = Files.createDirectory(tempDir.resolve("snippetsNoMean"));
+        Files.writeString(sourceDir.resolve("1.jsnp"), "int x = 10;");
+        Path truthPath = tempDir.resolve("noMean.csv");
+        Files.writeString(truthPath, "Rater,Snippet1" + System.lineSeparator());
+        StringBuilder csv = new StringBuilder();
+
+        Preprocess.collectCSVBody(sourceDir, truthPath.toFile(), csv, List.of(new NumberLinesFeature()));
+
+        String result = csv.toString().trim();
+        assertTrue(result.contains(",N"),
+                "Missing Mean row should default to 0.0 -> N");
+    }
+
     private File createTruthFile(Path tempDir) throws IOException {
         return createTruthFileWithMean(tempDir, 4.0);
     }
