@@ -99,4 +99,43 @@ class ReadabilityAnalysisMainTest {
         int exitCode = new CommandLine(new ReadabilityAnalysisMain()).execute(args);
         assertNotEquals(0, exitCode);
     }
+
+    @Test
+    void testPreprocessInvalidSourceDirectory() throws IOException {
+        String[] args = {
+            "preprocess",
+            "-s", tempDir.resolve("nonexistent").toString(),
+            "-g", tempDir.resolve("dummy.csv").toString(),
+            "-t", tempDir.resolve("out.csv").toString(),
+            "LINES"
+        };
+        int exitCode = new CommandLine(new ReadabilityAnalysisMain()).execute(args);
+        assertNotEquals(0, exitCode);
+    }
+
+    @Test
+    void testPreprocessTargetNotCsv() throws IOException {
+        Path sourceDir = Files.createDirectory(tempDir.resolve("snippets2"));
+        Files.writeString(sourceDir.resolve("1.jsnp"), "int x = 10;");
+
+        String[] args = {
+            "preprocess",
+            "-s", sourceDir.toString(),
+            "-g", tempDir.resolve("dummy.txt").toString(),
+            "-t", tempDir.resolve("out.txt").toString(),
+            "LINES"
+        };
+        int exitCode = new CommandLine(new ReadabilityAnalysisMain()).execute(args);
+        assertNotEquals(0, exitCode);
+    }
+
+    @Test
+    void testClassifyInvalidDataFile() {
+        String[] args = {
+            "classify",
+            "-d", tempDir.resolve("nonexistent.csv").toString()
+        };
+        int exitCode = new CommandLine(new ReadabilityAnalysisMain()).execute(args);
+        assertNotEquals(0, exitCode);
+    }
 }
