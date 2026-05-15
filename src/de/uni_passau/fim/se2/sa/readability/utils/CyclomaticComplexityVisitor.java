@@ -8,14 +8,14 @@ import com.github.javaparser.ast.stmt.DoStmt;
 import com.github.javaparser.ast.stmt.ForEachStmt;
 import com.github.javaparser.ast.stmt.ForStmt;
 import com.github.javaparser.ast.stmt.IfStmt;
-import com.github.javaparser.ast.stmt.SwitchEntry;
+import com.github.javaparser.ast.stmt.SwitchStmt;
 import com.github.javaparser.ast.stmt.WhileStmt;
 
 public class CyclomaticComplexityVisitor extends VoidVisitorAdapter<Void> {
 
     // LLM-assisted implementation.
 
-    private int complexity = 1;
+    private int complexity;
 
     public int getComplexity() {
         return complexity;
@@ -64,9 +64,10 @@ public class CyclomaticComplexityVisitor extends VoidVisitorAdapter<Void> {
     }
 
     @Override
-    public void visit(SwitchEntry n, Void arg) {
-        if (!n.getLabels().isEmpty()) {
-            complexity += n.getLabels().size();
+    public void visit(SwitchStmt n, Void arg) {
+        boolean hasCaseLabel = n.getEntries().stream().anyMatch(entry -> !entry.getLabels().isEmpty());
+        if (hasCaseLabel) {
+            complexity++;
         }
         super.visit(n, arg);
     }

@@ -51,6 +51,7 @@ public class OperandVisitor extends VoidVisitorAdapter<Void> {
 
     @Override
     public void visit(ArrayAccessExpr n, Void arg) {
+        increment(n.toString());
         Expression name = n.getName();
         if (!(name instanceof NameExpr) && !(name instanceof FieldAccessExpr)) {
             increment(name.toString());
