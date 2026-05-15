@@ -4,6 +4,8 @@ import de.uni_passau.fim.se2.sa.readability.features.FeatureMetric;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -43,7 +45,9 @@ public class Preprocess {
             row.append(filename);
             for (FeatureMetric metric : featureMetrics) {
                 double value = metric.computeMetric(content);
-                row.append(String.format(Locale.US, ",%.2f", value));
+                BigDecimal bd = BigDecimal.valueOf(value);
+                bd = bd.setScale(2, RoundingMode.HALF_UP);
+                row.append(String.format(Locale.US, ",%.2f", bd.doubleValue()));
             }
             row.append(",").append(truthLabel);
             row.append(System.lineSeparator());
