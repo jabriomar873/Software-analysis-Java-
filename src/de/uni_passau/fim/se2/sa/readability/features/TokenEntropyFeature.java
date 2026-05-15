@@ -1,16 +1,54 @@
 package de.uni_passau.fim.se2.sa.readability.features;
 
+import com.github.javaparser.GeneratedJavaParserConstants;
+import com.github.javaparser.JavaToken;
+import com.github.javaparser.TokenRange;
+import com.github.javaparser.ast.body.BodyDeclaration;
+import de.uni_passau.fim.se2.sa.readability.utils.Parser;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
 public class TokenEntropyFeature extends FeatureMetric {
 
-    /**
-     * Computes the entropy metric based on the tokens of the given code snippet.
-     * Since we are interested in the readability of code as perceived by a human, tokens also include whitespaces and the like.
-     *
-     * @return token entropy of the given code snippet.
-     */
     @Override
     public double computeMetric(String codeSnippet) {
-        throw new UnsupportedOperationException("Implement me");
+        if (codeSnippet == null || codeSnippet.isEmpty()) {
+            return 0.0;
+        }
+        try {
+            BodyDeclaration<?> body = Parser.parseJavaSnippet(codeSnippet);
+            Optional<TokenRange> tokenRangeOpt = body.getTokenRange();
+            if (tokenRangeOpt.isEmpty()) {
+                return 0.0;
+            }
+            Map<String, Integer> tokenCounts = new HashMap<>();
+            int totalTokens = 0;
+            for (JavaToken token : tokenRangeOpt.get()) {
+                if (token.getCategory() == JavaToken.Category.WHITESPACE_NO_EOL
+                        || token.getCategory() == JavaToken.Category.EOL) {
+                    continue;
+                }
+                if (token.getKind() == GeneratedJavaParserConstants.EOF) {
+                    continue;
+                }
+                String normalizedToken = token.asString();
+                tokenCounts.merge(normalizedToken, 1, Integer::sum);
+                totalTokens++;
+            }
+            if (totalTokens == 0) {
+                return 0.0;
+            }
+            double entropy = 0.0;
+            for (int count : tokenCounts.values()) {
+                double probability = (double) count / totalTokens;
+                entropy -= probability * (Math.log(probability) / Math.log(2));
+            }
+            return entropy;
+        } catch (Exception e) {
+            return 0.0;
+        }
     }
 
     @Override

@@ -10,7 +10,11 @@ public class NumberLinesFeature extends FeatureMetric {
      */
     @Override
     public double computeMetric(String codeSnippet) {
-        throw new UnsupportedOperationException("Implement me");
+        if (codeSnippet == null || codeSnippet.isEmpty()) {
+            return 0;
+        }
+        String normalized = codeSnippet.replace("\r\n", "\n").replace("\r", "\n");
+        return normalized.split("\n", -1).length;
     }
 
     @Override

@@ -4,32 +4,71 @@ import de.uni_passau.fim.se2.sa.readability.features.FeatureMetric;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Stream;
 
 public class Preprocess {
 
-    /**
-     * A value of 3.6 splits the Scalabrino Dataset into almost evenly balanced binary classes.
-     */
     private static final double TRUTH_THRESHOLD = 3.6;
 
-    /**
-     * Traverses through each java snippet in the specified source directory and computes the specified list of feature metrics.
-     * Each snippet is then saved together with its extracted feature values and the truth score as one row in the csv.
-     * <p>
-     * The File column value corresponds to the respective file name.
-     * All feature values are rounded to two decimal places.
-     * The truth value corresponds to a String that is set to the value "Y" if the mean rater score of a given snippet is greater or equal
-     * than the TRUTH_THRESHOLD. Otherwise, if the mean score is lower than the TRUTH_THRESHOLD the truth value String is set to "N".
-     *
-     * @param sourceDir      the directory containing java snippet (.jsnp) files.
-     * @param truth          the ground truth csv file containing the human readability ratings of the code snippets.                       `
-     * @param csv            the builder for the csv.
-     * @param featureMetrics the list of specified features via the cli.
-     * @throws IOException if the source directory or the truth file does not exist.
-     */
     public static void collectCSVBody(Path sourceDir, File truth, StringBuilder csv, List<FeatureMetric> featureMetrics) throws IOException {
-        throw new UnsupportedOperationException("Implement me!");
+        Map<Integer, Double> truthMap = parseTruthFile(truth);
+
+        List<File> snippetFiles = new ArrayList<>();
+        try (Stream<Path> stream = Files.list(sourceDir)) {
+            stream.filter(p -> p.toString().endsWith(".jsnp"))
+                  .map(Path::toFile)
+                  .forEach(snippetFiles::add);
+        }
+
+        snippetFiles.sort(Comparator.comparingInt(f ->
+            Integer.parseInt(f.getName().replace(".jsnp", ""))));
+
+        for (File file : snippetFiles) {
+            String filename = file.getName();
+            int snippetIndex = Integer.parseInt(filename.replace(".jsnp", ""));
+            String content = Files.readString(file.toPath());
+
+            double truthValue = truthMap.getOrDefault(snippetIndex, 0.0);
+            String truthLabel = truthValue >= TRUTH_THRESHOLD ? "Y" : "N";
+
+            StringBuilder row = new StringBuilder();
+            row.append(filename);
+            for (FeatureMetric metric : featureMetrics) {
+                double value = metric.computeMetric(content);
+                row.append(String.format(Locale.US, ",%.2f", value));
+            }
+            row.append(",").append(truthLabel);
+            row.append(System.lineSeparator());
+            csv.append(row);
+        }
+    }
+
+    private static Map<Integer, Double> parseTruthFile(File truth) throws IOException {
+        Map<Integer, Double> truthMap = new HashMap<>();
+        List<String> lines = Files.readAllLines(truth.toPath());
+        if (lines.isEmpty()) {
+            return truthMap;
+        }
+
+        for (String line : lines) {
+            if (line.startsWith("Mean")) {
+                String[] parts = line.split(",");
+                for (int i = 1; i < parts.length; i++) {
+                    int snippetIndex = i;
+                    double meanScore = Double.parseDouble(parts[i]);
+                    truthMap.put(snippetIndex, meanScore);
+                }
+                break;
+            }
+        }
+        return truthMap;
     }
 }
