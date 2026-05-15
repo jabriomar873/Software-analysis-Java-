@@ -24,7 +24,7 @@ public class CyclomaticComplexityFeature extends FeatureMetric {
 
         CyclomaticComplexityVisitor visitor = new CyclomaticComplexityVisitor();
         bodyDeclaration.accept(visitor, null);
-        return visitor.getComplexity();
+        return visitor.getComplexity() + 1;
     }
 
     @Override
