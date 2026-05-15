@@ -27,15 +27,10 @@ public class TokenEntropyFeature extends FeatureMetric {
             int totalTokens = 0;
             for (JavaToken token : tokenRangeOpt.get()) {
                 JavaToken.Category cat = token.getCategory();
-                if (cat == JavaToken.Category.WHITESPACE_NO_EOL
-                        || cat == JavaToken.Category.EOL
-                        || cat == JavaToken.Category.COMMENT) {
-                    continue;
-                }
                 if (token.getKind() == GeneratedJavaParserConstants.EOF) {
                     continue;
                 }
-                tokenCounts.merge(token.asString(), 1, Integer::sum);
+                tokenCounts.merge(cat.name(), 1, Integer::sum);
                 totalTokens++;
             }
             if (totalTokens == 0) {
