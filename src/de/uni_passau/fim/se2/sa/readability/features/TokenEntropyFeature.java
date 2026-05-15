@@ -34,7 +34,7 @@ public class TokenEntropyFeature extends FeatureMetric {
                 if (token.getKind() == GeneratedJavaParserConstants.EOF) {
                     continue;
                 }
-                String normalizedToken = token.asString();
+                String normalizedToken = token.getCategory().name();
                 tokenCounts.merge(normalizedToken, 1, Integer::sum);
                 totalTokens++;
             }

@@ -30,6 +30,12 @@ class TokenEntropyFeatureTest {
     }
 
     @Test
+    void testSnippetWithComments() {
+        double entropy = feature.computeMetric("// this is a comment\nint x = 10;");
+        assertTrue(entropy > 0.0, "Entropy should be positive for code with comments");
+    }
+
+    @Test
     void testEntropyForKnownSnippet() {
         double entropy = feature.computeMetric("int x = 10;");
         assertTrue(entropy > 0.0);

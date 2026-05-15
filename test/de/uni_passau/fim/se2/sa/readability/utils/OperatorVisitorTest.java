@@ -54,4 +54,26 @@ class OperatorVisitorTest {
         Map<OperatorVisitor.OperatorType, Integer> operators = visitor.getOperatorsPerMethod();
         assertEquals(2, (int) operators.get(OperatorVisitor.OperatorType.ASSIGNMENT));
     }
+
+    @Test
+    void testVariableDeclaratorWithoutInit() throws Exception {
+        String snippet = "int x;";
+        BodyDeclaration<?> body = Parser.parseJavaSnippet(snippet);
+        OperatorVisitor visitor = new OperatorVisitor();
+        body.accept(visitor, null);
+        Map<OperatorVisitor.OperatorType, Integer> operators = visitor.getOperatorsPerMethod();
+        assertFalse(operators.containsKey(OperatorVisitor.OperatorType.ASSIGNMENT),
+                "Variable declaration without initializer should not count as assignment");
+    }
+
+    @Test
+    void testVariableDeclaratorWithOperatorInInit() throws Exception {
+        String snippet = "void m(){int x = a + b;}";
+        BodyDeclaration<?> body = Parser.parseJavaSnippet(snippet);
+        OperatorVisitor visitor = new OperatorVisitor();
+        body.accept(visitor, null);
+        Map<OperatorVisitor.OperatorType, Integer> operators = visitor.getOperatorsPerMethod();
+        assertEquals(1, (int) operators.get(OperatorVisitor.OperatorType.ASSIGNMENT));
+        assertEquals(1, (int) operators.get(OperatorVisitor.OperatorType.BINARY));
+    }
 }
