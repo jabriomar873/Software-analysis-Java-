@@ -14,15 +14,12 @@ import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 public class OperandVisitor extends VoidVisitorAdapter<Void> {
 
     private final Map<String, Integer> operandsPerMethod;
-    private final Set<String> arrayAccessNames = new HashSet<>();
-
+    
     public OperandVisitor() {
         operandsPerMethod = new HashMap<>();
     }
@@ -74,18 +71,13 @@ public class OperandVisitor extends VoidVisitorAdapter<Void> {
     }
 
     @Override
-    public void visit(ArrayAccessExpr n, Void arg) {
-        if (n.getName() instanceof NameExpr) {
-            arrayAccessNames.add(((NameExpr) n.getName()).getNameAsString());
-        }
-        n.getIndex().accept(this, arg);
+    public void visit(NameExpr n, Void arg) {
+        operandsPerMethod.merge(n.getNameAsString(), 1, Integer::sum);
+        super.visit(n, arg);
     }
 
     @Override
-    public void visit(NameExpr n, Void arg) {
-        if (!arrayAccessNames.contains(n.getNameAsString())) {
-            operandsPerMethod.merge(n.getNameAsString(), 1, Integer::sum);
-        }
+    public void visit(ArrayAccessExpr n, Void arg) {
         super.visit(n, arg);
     }
 
