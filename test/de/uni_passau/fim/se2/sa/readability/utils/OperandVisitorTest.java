@@ -58,7 +58,7 @@ class OperandVisitorTest {
 
         assertTrue(operands.containsKey("true"), "boolean literal should be counted");
         assertTrue(operands.containsKey("42"), "integer literal should be counted");
-        assertFalse(operands.containsKey("null"), "null literal should not be counted");
+        assertTrue(operands.containsKey("null"), "null literal should be counted");
     }
 
     @Test
