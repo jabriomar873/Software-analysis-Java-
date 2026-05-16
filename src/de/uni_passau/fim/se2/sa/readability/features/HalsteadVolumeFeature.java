@@ -24,7 +24,6 @@ public class HalsteadVolumeFeature extends FeatureMetric {
             int N1 = 0;
             for (int count : operatorVisitor.getOperatorsPerMethod().values()) {
                 N1 += count;
-                // "just i want to test"
             }
             int N2 = 0;
             for (int count : operandVisitor.getOperandsPerMethod().values()) {
